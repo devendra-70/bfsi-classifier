@@ -1,0 +1,29 @@
+# config/agents.yaml
+
+agents:
+  - id: primary_vllm_mi300x
+    provider: openai_compatible
+    endpoint: "http://host.docker.internal:8000/v1"
+    api_key_env: "VLLM_API_KEY"
+    model: "Qwen2.5-7B-Instruct"
+    priority: 1
+    timeout_s: 10
+    enabled: true
+
+  - id: fallback_anthropic_claude
+    provider: anthropic
+    endpoint: "https://api.anthropic.com/v1/messages"
+    api_key_env: "ANTHROPIC_API_KEY"
+    model: "claude-3-5-sonnet-20240620"
+    priority: 2
+    timeout_s: 15
+    enabled: true
+
+  - id: fallback_azure_openai
+    provider: azure
+    endpoint: "https://your-resource.openai.azure.com/"
+    api_key_env: "AZURE_OPENAI_KEY"
+    model: "gpt-4o-mini"
+    priority: 3
+    timeout_s: 15
+    enabled: false

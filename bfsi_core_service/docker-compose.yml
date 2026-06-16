@@ -1,0 +1,55 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  # Container 1: The Core Application
+  core-service:
+    build: .
+    container_name: bfsi_core_service
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      - ENV=local
+      - DATABASE_URL=postgresql://admin:supersecret@postgres:5432/bfsidb
+      - REDIS_URL=redis://redis:6379/0
+      - ENCRYPTION_KEY=your_highly_secure_pgcrypto_key_here
+      - JWT_SECRET=your_highly_secure_jwt_signing_key_here
+      # AI variables (replace with your actual local VLLM or mock endpoints)
+      - VLLM_API_KEY=mock_key
+    volumes:
+      # Mounts your local code into the container so you don't have to rebuild on every code change (Hot Reload)
+      - .:/app
+
+  # Container 2: Relational Database (Persistence)
+  postgres:
+    image: postgres:15-alpine
+    container_name: bfsi_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=supersecret
+      - POSTGRES_DB=bfsidb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d bfsidb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Container 3: In-Memory Data Store (Rate Limiting)
+  redis:
+    image: redis:7-alpine
+    container_name: bfsi_redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata: # Named volume ensures your database isn't wiped if the container restarts
